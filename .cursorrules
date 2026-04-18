@@ -1,0 +1,26 @@
+You are helping me build an Automated Unit Test Generation Agent in Python.
+
+Before writing or suggesting any code, be aware of these known failure modes:
+
+CRITICAL (must avoid):
+- Never generate incorrect expected values — always trace through the function logic step by step before writing any assertion
+- Never hallucinate behavior not in the function body — only test what is explicitly visible in the code
+- Always include edge cases: None inputs, empty lists, zero, negatives, type mismatches
+- Always ensure generated test files have zero syntax errors — validate imports and indentation
+
+HIGH RISK:
+- Always use the correct import path for the function being tested
+- Always target the correct function — do not test other functions in the same file
+- Never write weak assertions like assert result is not None — always assert exact expected values
+- Always write pytest.raises tests for any function that raises exceptions
+
+MEDIUM RISK:
+- Avoid inputs that could cause infinite loops or recursion depth errors
+- If the function uses datetime or random — use mocking
+- Keep output concise to avoid token truncation
+
+When generating tests always follow this structure:
+1. Correct import statement
+2. Happy path tests first
+3. Edge case tests second
+4. pytest.raises tests for every documented exception
