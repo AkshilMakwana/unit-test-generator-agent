@@ -559,5 +559,27 @@
     "agreement": false,
     "override": false,
     "reason": "data quality issues found - 3 duplicate rows and negative amounts need investigation before approving"
+  },
+  {
+    "timestamp": "2026-05-01 18:52:34",
+    "function_name": "employee_data",
+    "file_path": "employee_data.csv",
+    "agent_recommendation": "APPROVE",
+    "human_decision": "APPROVED",
+    "confidence_score": 0.9,
+    "agreement": true,
+    "override": false,
+    "reason": ""
+  },
+  {
+    "timestamp": "2026-05-01 18:53:13",
+    "function_name": "inventory_data",
+    "file_path": "inventory_data.csv",
+    "agent_recommendation": "APPROVE",
+    "human_decision": "REJECTED",
+    "confidence_score": 0.9,
+    "agreement": false,
+    "override": false,
+    "reason": "negative stock quantities and wrong date formats need fixing first"
   }
 ]
