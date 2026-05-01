@@ -548,5 +548,16 @@
     "agreement": false,
     "override": false,
     "reason": "return type not verified"
+  },
+  {
+    "timestamp": "2026-05-01 18:42:44",
+    "function_name": "sample_sales",
+    "file_path": "sample_sales.csv",
+    "agent_recommendation": "APPROVE",
+    "human_decision": "REJECTED",
+    "confidence_score": 0.9,
+    "agreement": false,
+    "override": false,
+    "reason": "data quality issues found - 3 duplicate rows and negative amounts need investigation before approving"
   }
 ]

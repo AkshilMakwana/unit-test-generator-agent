@@ -1,69 +1,53 @@
-import argparse  # Import argparse to parse --file and --function command-line inputs.
+import argparse  # Import argparse to parse CLI flags for the data-driven test generator.
 
-from analyzer import *  # Import everything from analyzer.py as requested.
-from prompt_builder import *  # Import everything from prompt_builder.py as requested.
-from agent import *  # Import everything from agent.py as requested.
-from runner import *  # Import everything from runner.py as requested.
+from pathlib import Path  # Import Path to pass absolute pytest targets when filenames sit beside CSV workbooks.
+
+from agent import generate_tests  # Import orchestration entry that already chains analyzer, prompt, and Claude.
+
+from runner import run_tests  # Import pytest subprocess wrapper capturing pass/fail summaries.
 
 
 def main() -> None:
-    # Define the program entry function that orchestrates the full pipeline.
+    # Wire a thin CLI around generate_tests plus optional pytest execution afterwards.
+
     parser = argparse.ArgumentParser(
-        description="Generate and run pytest tests for a target function."
+        description="Generate and run pytest tests for a CSV or Excel data file.",
     )
-    # Create a command-line argument parser with a short description.
+    # Document the refreshed pipeline purpose directly in the help banner string.
+
     parser.add_argument(
         "--file",
         required=True,
-        help="Path to the Python source file (example: math_utils.py)",
+        help="Path to a .csv, .xlsx, or .xls data file.",
     )
-    # Add required --file argument for the source file path.
-    parser.add_argument(
-        "--function",
-        required=True,
-        help="Name of the function to test (example: add)",
-    )
-    # Add required --function argument for the target function name.
+    # Require explicit dataset location so analyzer and Claude always target the same workbook.
+
     args = parser.parse_args()
-    # Parse user-provided CLI arguments into the args object.
+    # Materialize Namespace with validated user inputs for downstream orchestration calls.
 
-    print("Step 1: Reading function...")
-    # Print step message before analyzing the target function.
-    function_info = analyze_function(args.file, args.function)
-    # Call analyze_function to read and extract metadata for the target function.
+    print("Step 1-3: Analyzing data, building prompt, calling Claude...")
+    # Summarize bundled work previously split across discrete logs for brevity.
 
-    print("Step 2: Building prompt...")
-    # Print step message before building the model prompt text.
-    function_info["module"] = args.file.rsplit("\\", 1)[-1].rsplit("/", 1)[-1].replace(
-        ".py", ""
-    )
-    # Add a module name derived from file path so the import line can be accurate.
-    prompt = build_prompt(function_info)
-    # Call build_prompt using the analyzed function metadata.
-    _ = prompt
-    # Keep the prompt result in scope so this step is explicitly executed.
-
-    print("Step 3: Asking Claude to write tests...")
-    # Print step message before generating tests through the Claude workflow.
-    generate_tests(args.file, args.function)
-    # Call generate_tests, which saves output into test_{function_name}.py.
+    saved_test_path = generate_tests(args.file)
+    # Produce test module on disk and receive its absolute location for pytest invocation.
 
     print("Step 4: Running tests...")
-    # Print step message before executing pytest on the generated file.
-    test_file = f"test_{args.function}.py"
-    # Build the expected generated test file name.
-    results = run_tests(test_file)
-    # Run pytest on the generated file and capture structured run results.
+    # Announce pytest phase before streaming verbose subprocess output via runner helper.
 
-    print(f"✅ PASSED: {results['passed']} tests")
-    # Print final passed test count in the requested summary format.
-    print(f"❌ FAILED: {results['failed']} tests")
-    # Print final failed test count in the requested summary format.
-    print(f"Test file: {test_file}")
-    # Print the generated test file path in the requested summary format.
+    results = run_tests(saved_test_path)
+    # Execute pytest against the exact file Claude emitted, regardless of working directory quirks.
+
+    print(f"PASSED: {results['passed']} tests")
+    # Report total passing tests parsed from pytest combined output stream.
+
+    print(f"FAILED: {results['failed']} tests")
+    # Report failing tests tally for quick health inspection.
+
+    print(f"Test file: {Path(saved_test_path).name}")
+    # Echo basename so logs mirror historical summaries without dumping absolute paths.
 
 
 if __name__ == "__main__":
-    # Run main() only when executing this file directly.
     main()
-    # Invoke the full CLI pipeline.
+    # Delegate execution to structured CLI routine when launched as an executable script.
+
