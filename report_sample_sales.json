@@ -1,0 +1,21 @@
+{
+  "file_analyzed": "sample_sales.csv",
+  "total_rows": 50,
+  "total_columns": 8,
+  "tests_generated": 29,
+  "tests_passed": 23,
+  "tests_failed": 6,
+  "pass_rate": 79.3,
+  "cost": 0.0392,
+  "tokens_used": 3982,
+  "data_quality_issues": [
+    "test_customer_name_categorical_values",
+    "test_order_date_categorical_values",
+    "test_no_duplicate_rows",
+    "test_amount_no_negative_values",
+    "test_quantity_strictly_positive",
+    "test_order_id_uniqueness"
+  ],
+  "overall_status": "DATA QUALITY ISSUES FOUND",
+  "recommendation": "Review and fix the flagged issues before using this dataset"
+}

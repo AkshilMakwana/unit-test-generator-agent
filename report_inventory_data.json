@@ -1,0 +1,22 @@
+{
+  "file_analyzed": "inventory_data.csv",
+  "total_rows": 45,
+  "total_columns": 9,
+  "tests_generated": 31,
+  "tests_passed": 24,
+  "tests_failed": 7,
+  "pass_rate": 77.4,
+  "cost": 0.0404,
+  "tokens_used": 4176,
+  "data_quality_issues": [
+    "test_product_name_categorical_values",
+    "test_last_updated_categorical_values",
+    "test_no_duplicate_rows",
+    "test_unit_price_non_negative",
+    "test_stock_quantity_strictly_positive",
+    "test_last_updated_date_format",
+    "test_product_id_unique"
+  ],
+  "overall_status": "DATA QUALITY ISSUES FOUND",
+  "recommendation": "Review and fix the flagged issues before using this dataset"
+}

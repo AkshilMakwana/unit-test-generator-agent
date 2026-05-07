@@ -8,7 +8,7 @@ def test_dataframe_loaded_successfully():
     assert len(df) > 0
 
 
-def test_columns_exact_names_and_order():
+def test_column_names_and_order():
     expected_columns = [
         'product_id', 'product_name', 'category', 'unit_price',
         'stock_quantity', 'reorder_level', 'supplier', 'last_updated',
@@ -42,45 +42,41 @@ def test_reorder_level_numeric_bounds():
 
 
 def test_product_name_categorical_values():
-    allowed = set([
+    allowed = {
         'SKU Duplicate Widget', 'Wireless Mouse', 'Cotton Tee',
         'Yoga Mat', 'Desk Lamp'
-    ])
+    }
     col = df['product_name'].dropna()
     invalid = col[~col.isin(allowed)]
     assert len(invalid) == 0, f"product_name has unexpected values: {invalid.unique().tolist()}"
 
 
 def test_category_categorical_values():
-    allowed = set([
-        'Electronics', 'Clothing', 'Food', 'Sports', 'Home'
-    ])
+    allowed = {'Electronics', 'Clothing', 'Food', 'Sports', 'Home'}
     col = df['category'].dropna()
     invalid = col[~col.isin(allowed)]
     assert len(invalid) == 0, f"category has unexpected values: {invalid.unique().tolist()}"
 
 
 def test_supplier_categorical_values():
-    allowed = set([
-        'SupplierA', 'SupplierB', 'SupplierD', 'SupplierC'
-    ])
+    allowed = {'SupplierA', 'SupplierB', 'SupplierD', 'SupplierC'}
     col = df['supplier'].dropna()
     invalid = col[~col.isin(allowed)]
     assert len(invalid) == 0, f"supplier has unexpected values: {invalid.unique().tolist()}"
 
 
 def test_last_updated_categorical_values():
-    allowed = set([
+    allowed = {
         '2024-02-14', '2024-01-10', '2024-01-22',
         '2024-04-05', '2024-03-01'
-    ])
+    }
     col = df['last_updated'].dropna().astype(str)
     invalid = col[~col.isin(allowed)]
     assert len(invalid) == 0, f"last_updated has unexpected values: {invalid.unique().tolist()}"
 
 
 def test_is_discontinued_categorical_values():
-    allowed = set(['False', 'True'])
+    allowed = {'False', 'True'}
     col = df['is_discontinued'].dropna().astype(str)
     invalid = col[~col.isin(allowed)]
     assert len(invalid) == 0, f"is_discontinued has unexpected values: {invalid.unique().tolist()}"
@@ -135,14 +131,14 @@ def test_no_duplicate_rows():
     assert df.duplicated().sum() == 0, f"Found {df.duplicated().sum()} duplicate rows"
 
 
-def test_unit_price_no_negatives():
+def test_unit_price_non_negative():
     col = df['unit_price'].dropna()
-    assert (col >= 0).all(), f"unit_price has negative values: {col[col < 0].tolist()}"
+    assert (col >= 0).all(), f"unit_price contains negative values: {col[col < 0].tolist()}"
 
 
 def test_stock_quantity_strictly_positive():
     col = df['stock_quantity'].dropna()
-    assert (col > 0).all(), f"stock_quantity has zero or negative values: {col[col <= 0].tolist()}"
+    assert (col > 0).all(), f"stock_quantity contains zero or negative values: {col[col <= 0].tolist()}"
 
 
 def test_no_completely_empty_rows():
@@ -150,42 +146,46 @@ def test_no_completely_empty_rows():
 
 
 def test_last_updated_date_format():
-    col = df['last_updated'].dropna().astype(str)
     import re
     pattern = r'^\d{4}-\d{2}-\d{2}$'
+    col = df['last_updated'].dropna().astype(str)
     invalid = col[~col.str.match(pattern)]
     assert len(invalid) == 0, f"last_updated has invalid date formats: {invalid.tolist()}"
 
 
 def test_product_id_unique():
-    col = 'product_id'
-    unique_count = df[col].nunique(dropna=True)
-    non_null_count = df[col].notna().sum()
-    assert unique_count == non_null_count, (
-        f"{col} has duplicate IDs: {unique_count} unique vs {non_null_count} non-null"
+    nunique = df['product_id'].nunique(dropna=True)
+    notna_count = df['product_id'].notna().sum()
+    assert nunique == notna_count, (
+        f"product_id has duplicates: {nunique} unique vs {notna_count} non-null"
     )
 
 
 def test_product_name_no_leading_trailing_whitespace():
-    col = df['product_name'].dropna().astype(str)
-    assert (col == col.str.strip()).all(), "product_name has leading/trailing whitespace"
+    col = df['product_name'].dropna()
+    stripped = col.astype(str).str.strip()
+    assert (col.astype(str) == stripped).all(), "product_name has leading/trailing whitespace"
 
 
 def test_category_no_leading_trailing_whitespace():
-    col = df['category'].dropna().astype(str)
-    assert (col == col.str.strip()).all(), "category has leading/trailing whitespace"
+    col = df['category'].dropna()
+    stripped = col.astype(str).str.strip()
+    assert (col.astype(str) == stripped).all(), "category has leading/trailing whitespace"
 
 
 def test_supplier_no_leading_trailing_whitespace():
-    col = df['supplier'].dropna().astype(str)
-    assert (col == col.str.strip()).all(), "supplier has leading/trailing whitespace"
+    col = df['supplier'].dropna()
+    stripped = col.astype(str).str.strip()
+    assert (col.astype(str) == stripped).all(), "supplier has leading/trailing whitespace"
 
 
 def test_last_updated_no_leading_trailing_whitespace():
-    col = df['last_updated'].dropna().astype(str)
-    assert (col == col.str.strip()).all(), "last_updated has leading/trailing whitespace"
+    col = df['last_updated'].dropna()
+    stripped = col.astype(str).str.strip()
+    assert (col.astype(str) == stripped).all(), "last_updated has leading/trailing whitespace"
 
 
 def test_is_discontinued_no_leading_trailing_whitespace():
-    col = df['is_discontinued'].dropna().astype(str)
-    assert (col == col.str.strip()).all(), "is_discontinued has leading/trailing whitespace"
+    col = df['is_discontinued'].dropna()
+    stripped = col.astype(str).str.strip()
+    assert (col.astype(str) == stripped).all(), "is_discontinued has leading/trailing whitespace"

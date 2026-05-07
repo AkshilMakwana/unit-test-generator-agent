@@ -8,7 +8,7 @@ def test_dataframe_loaded_successfully():
     assert len(df) > 0
 
 
-def test_column_names_and_order():
+def test_columns_exact_names_and_order():
     expected_columns = [
         'employee_id', 'first_name', 'last_name', 'department',
         'salary', 'hire_date', 'performance_score', 'is_active', 'email'
@@ -53,9 +53,7 @@ def test_department_categorical_values():
 
 
 def test_hire_date_categorical_values():
-    allowed = set([
-        '2021-06-01', '2019-03-15', '2020-07-22', '2018-11-01', '2021-01-18'
-    ]) | set(['2019-03-15', '2020-07-22', '2018-11-01'])
+    allowed = set(['2021-06-01', '2019-03-15', '2020-07-22', '2018-11-01', '2021-01-18']) | set(['2019-03-15', '2020-07-22', '2018-11-01'])
     col = df['hire_date'].dropna()
     assert col.isin(allowed).all()
 
@@ -68,16 +66,10 @@ def test_is_active_categorical_values():
 
 def test_email_categorical_values():
     allowed = set([
-        'alex.morgan@company.com',
-        'james.wilson@company.com',
-        'maria.garcia@company.com',
-        'robert.chen@company.com',
+        'alex.morgan@company.com', 'james.wilson@company.com',
+        'maria.garcia@company.com', 'robert.chen@company.com',
         'unknown.patel@company.com'
-    ]) | set([
-        'james.wilson@company.com',
-        'maria.garcia@company.com',
-        'robert.chen@company.com'
-    ])
+    ]) | set(['james.wilson@company.com', 'maria.garcia@company.com', 'robert.chen@company.com'])
     col = df['email'].dropna()
     assert col.isin(allowed).all()
 
