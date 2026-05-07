@@ -583,5 +583,41 @@
     "status": "SUCCESS",
     "details": "Step 5 complete",
     "duration_ms": 0
+  },
+  {
+    "session_id": "session_20260507_131935",
+    "timestamp": "2026-05-07 13:19:35",
+    "agent_name": "chaos_test",
+    "action": "start",
+    "status": "STARTED",
+    "details": "Starting chaos test suite",
+    "duration_ms": 0
+  },
+  {
+    "session_id": "session_20260507_131935",
+    "timestamp": "2026-05-07 13:19:35",
+    "agent_name": "chaos_test",
+    "action": "complete",
+    "status": "SUCCESS",
+    "details": "Completed chaos test suite",
+    "duration_ms": 0
+  },
+  {
+    "session_id": "session_20260507_132051",
+    "timestamp": "2026-05-07 13:20:51",
+    "agent_name": "chaos_test",
+    "action": "start",
+    "status": "STARTED",
+    "details": "Starting chaos test suite",
+    "duration_ms": 0
+  },
+  {
+    "session_id": "session_20260507_132051",
+    "timestamp": "2026-05-07 13:20:51",
+    "agent_name": "chaos_test",
+    "action": "complete",
+    "status": "SUCCESS",
+    "details": "Completed chaos test suite",
+    "duration_ms": 0
   }
 ]

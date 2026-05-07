@@ -29,7 +29,15 @@ class Orchestrator:
             f"Orchestrator starting pipeline for {file_path}",
         )
 
-        data_profile = self.analyzer.run(file_path)  # STEP 1: Analyze the CSV or XLS file.
+        try:  # Guard Step 1 so an analyzer crash becomes a graceful pipeline failure.
+            data_profile = self.analyzer.run(file_path)  # STEP 1: Analyze the CSV or XLS file.
+        except Exception as error:  # Catch unexpected analyzer exceptions raised during chaos testing or real runs.
+            self.logger.log_error(  # Log the analyzer crash as a Step 1 pipeline failure.
+                "orchestrator",
+                "step_1_analysis",
+                f"Pipeline failed at Step 1 - Analysis: {error}",
+            )
+            return None  # Return None because the pipeline cannot continue without a data profile.
 
         if data_profile is None:  # Stop if the analyzer could not produce a data profile.
             self.logger.log_error(  # Log the Step 1 pipeline failure.
@@ -50,7 +58,16 @@ class Orchestrator:
                 "Step 2 skipped - no PDF provided",
             )
         else:  # STEP 2: Read the optional PDF requirements document when a path is provided.
-            pdf_result = self.pdf_reader.run(pdf_path)  # Run the PDF reader agent on the provided PDF file.
+            try:  # Guard Step 2 so a PDF reader crash only disables optional PDF rules.
+                pdf_result = self.pdf_reader.run(pdf_path)  # Run the PDF reader agent on the provided PDF file.
+            except Exception as error:  # Catch unexpected PDF reader exceptions without stopping the whole pipeline.
+                pdf_result = None  # Treat the crash like a failed optional PDF extraction.
+                self.logger.log(  # Log a warning because PDF rules are optional for the pipeline.
+                    "orchestrator",
+                    "step_2_pdf",
+                    "WARNING",
+                    f"Step 2 warning - PDF reader crashed, continuing without PDF rules: {error}",
+                )
 
             if pdf_result is None:  # Continue gracefully when PDF reading fails.
                 pdf_rules = None  # Clear PDF rules because no text could be extracted.
@@ -64,7 +81,15 @@ class Orchestrator:
                 pdf_rules = pdf_result["extracted_text"]  # Use the extracted PDF text as additional generator rules.
                 self.logger.log("orchestrator", "step_2_pdf", "SUCCESS", "Step 2 complete")  # Log Step 2 completion.
 
-        generator_result = self.generator.run(data_profile, pdf_rules)  # STEP 3: Generate pytest tests from the profile.
+        try:  # Guard Step 3 so a generator crash becomes a graceful pipeline failure.
+            generator_result = self.generator.run(data_profile, pdf_rules)  # STEP 3: Generate pytest tests from the profile.
+        except Exception as error:  # Catch unexpected generator exceptions raised during chaos testing or real runs.
+            self.logger.log_error(  # Log the generator crash as a Step 3 pipeline failure.
+                "orchestrator",
+                "step_3_generation",
+                f"Pipeline failed at Step 3 - Test Generation: {error}",
+            )
+            return None  # Return None because the pipeline cannot continue without a generated test file.
 
         if generator_result is None:  # Stop if tests could not be generated.
             self.logger.log_error(  # Log the Step 3 pipeline failure.
@@ -75,7 +100,15 @@ class Orchestrator:
             return None  # Return None because the pipeline cannot continue without a generated test file.
 
         self.logger.log("orchestrator", "step_3_generation", "SUCCESS", "Step 3 complete")  # Log Step 3 completion.
-        runner_result = self.runner.run(generator_result["test_file_path"])  # STEP 4: Run the generated pytest file.
+        try:  # Guard Step 4 so a runner crash becomes a graceful pipeline failure.
+            runner_result = self.runner.run(generator_result["test_file_path"])  # STEP 4: Run the generated pytest file.
+        except Exception as error:  # Catch unexpected runner exceptions raised during chaos testing or real runs.
+            self.logger.log_error(  # Log the runner crash as a Step 4 pipeline failure.
+                "orchestrator",
+                "step_4_execution",
+                f"Pipeline failed at Step 4 - Test Execution: {error}",
+            )
+            return None  # Return None because the pipeline cannot report without runner results.
 
         if runner_result is None:  # Stop if pytest execution did not return a result.
             self.logger.log_error(  # Log the Step 4 pipeline failure.
@@ -86,7 +119,15 @@ class Orchestrator:
             return None  # Return None because the pipeline cannot report without runner results.
 
         self.logger.log("orchestrator", "step_4_execution", "SUCCESS", "Step 4 complete")  # Log Step 4 completion.
-        final_report = self.reporter.run(data_profile, generator_result, runner_result)  # STEP 5: Build the final report.
+        try:  # Guard Step 5 so a reporter crash becomes a graceful pipeline failure.
+            final_report = self.reporter.run(data_profile, generator_result, runner_result)  # STEP 5: Build the final report.
+        except Exception as error:  # Catch unexpected reporter exceptions raised during chaos testing or real runs.
+            self.logger.log_error(  # Log the reporter crash as a Step 5 pipeline failure.
+                "orchestrator",
+                "step_5_reporting",
+                f"Pipeline failed at Step 5 - Reporting: {error}",
+            )
+            return None  # Return None because no final report is available.
 
         if final_report is None:  # Stop if report generation failed.
             self.logger.log_error(  # Log the Step 5 pipeline failure.
